@@ -189,3 +189,35 @@ services é o equivalente do seu docker compose no CI: o GitHub sobe um containe
 
 As versões das actions (@v7) e do Node (24) são as atuais pelo que encontrei, mas confira no README de actions/setup-node quando criar o arquivo, porque elas mudam.
 
+# Passo 7: subir e ver rodar
+
+Crie um repositório vazio no GitHub (sem README) e envie o projeto:
+
+```
+git add .
+git commit -m "chore: projeto inicial com CI"
+git remote add origin git@github.com:SEU_USUARIO/meu-projeto.git
+git push -u origin main
+```
+
+Abra a aba Actions do repositório. Você verá o workflow com os dois jobs; clique em cada um para ver os logs, passo a passo.
+
+Depois, quebre de propósito para ver o CI cumprir seu papel:
+
+```
+git switch -c teste-quebra
+```
+
+Em ```backend/src/app.ts```, troque "ok" por "ko", faça commit, git push -u origin teste-quebra e abra um pull request. O job backend vai ficar vermelho no passo npm test, e o PR mostra o ✗. Reverta a mudança, faça push, e o check fica verde. Esse ciclo é o que fixa o conceito.
+
+Com o primeiro run verde, vá em Settings → Branches (ou Rules) e exija que backend e frontend passem antes do merge na main.
+
+Se algo falhar
+
+- npm ci falha no CI: o package-lock.json não foi commitado, ou está fora de sincronia com o package.json. Rode npm install localmente e commite o lockfile.
+
+- Teste /time falha só no CI: confira se o DATABASE_URL do workflow bate com as credenciais do services.
+
+- Falha só no build do backend: rode npm run build localmente, porque o erro é de TypeScript e aparece igual lá.
+
+- Erro estranho de versão: rode node -v localmente e compare com o node-version do workflow.
