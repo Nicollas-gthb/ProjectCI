@@ -103,3 +103,89 @@ npm install
 ```
 
 O template já traz os scripts que o CI precisa: lint (hoje com oxlint) e build (que já roda o tsc antes do Vite, então ele também faz o typecheck). Nesta primeira versão deixe o frontend como o template o gerou. Ligar o React à API fica para depois, porque o objetivo agora é o CI.
+
+# Passo 5: checklist local, a regra de ouro
+
+Antes de escrever uma linha de YAML, confirme que tudo passa na sua máquina:
+
+```
+cd backend  && npm run typecheck && npm test && npm run build
+cd ../frontend && npm run lint && npm run build
+```
+
+Se isso está verde, o CI é só repetir esses comandos em uma máquina vazia.
+
+
+# Passo 6: o workflow
+
+Crie ```.github/workflows/ci.yml``` na raiz:
+
+```
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+```
+
+O que há de novo em relação ao exemplo anterior:
+
+Dois jobs (backend e frontend) rodam em paralelo, cada um em sua própria máquina. Se um falha, o outro continua, e você vê qual dos dois quebrou.
+```defaults.run.working-directory``` faz todo run: daquele job executar dentro da pasta indicada, em vez de repetir cd backend em cada passo.
+```cache-dependency-path``` diz ao setup-node onde está o package-lock.json, já que ele não está na raiz.
+services é o equivalente do seu docker compose no CI: o GitHub sobe um container do Postgres ao lado do job. A parte options é um health check, que faz o job só começar quando o banco está pronto, evitando a falha intermitente mencionado no passo 3.
+```DATABASE_URL``` no env do job é a mesma variável que o ```db.ts``` lê. Como o job roda direto na máquina do runner, o banco fica em localhost:5432, igual na sua máquina.
+
+As versões das actions (@v7) e do Node (24) são as atuais pelo que encontrei, mas confira no README de actions/setup-node quando criar o arquivo, porque elas mudam.
+
