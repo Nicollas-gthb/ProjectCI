@@ -1,0 +1,6 @@
+node_modueles/
+backend/node_modueles/
+**/node_modules/
+
+dist/
+.env
