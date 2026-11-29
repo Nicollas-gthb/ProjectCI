@@ -90,4 +90,16 @@ cd backend
 npm test                  # os dois testes devem passar
 ```
 
-Se o /time falhar logo após subir o container, espere uns segundos e rode de novo, pois o banco leva um instante para aceitar conexões. Para desligar depois, use docker compose down.
+Se o /time falhar logo após subir o container, espere uns segundos e rode de novo, pois o banco leva um instante para aceitar conexões. Para desligar depois, use ```docker compose down```.
+
+# Passo 4: frontend
+
+Na raiz do projeto:
+
+```
+npm create vite@latest frontend -- --template react-ts --no-interactive
+cd frontend
+npm install
+```
+
+O template já traz os scripts que o CI precisa: lint (hoje com oxlint) e build (que já roda o tsc antes do Vite, então ele também faz o typecheck). Nesta primeira versão deixe o frontend como o template o gerou. Ligar o React à API fica para depois, porque o objetivo agora é o CI.
