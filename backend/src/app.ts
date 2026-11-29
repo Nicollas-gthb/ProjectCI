@@ -5,7 +5,7 @@ import { pool } from "./db";
 export const app = express();
 
 app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
+    res.json({ status: "ko" });
 });
 
 app.get("/time", async (_req, res) => {
