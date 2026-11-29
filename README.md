@@ -65,3 +65,29 @@ E tsconfig.build.json, que é o mesmo config sem os arquivos de teste:
   "exclude": ["src/**/*.test.ts"]
 }
 ```
+
+Essa separação existe por um motivo prático: se o build compilar os testes para dist/, o Vitest passa a tentar rodar esses arquivos compilados e falha. O typecheck continua verificando os testes, e o build só gera o que vai para produção.
+
+# Passo 3: banco com Docker e testes locais
+
+Na raiz do projeto, crie docker-compose.yml:
+
+```
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+```
+
+```
+docker compose up -d      # sobe o Postgres em segundo plano
+cd backend
+npm test                  # os dois testes devem passar
+```
+
+Se o /time falhar logo após subir o container, espere uns segundos e rode de novo, pois o banco leva um instante para aceitar conexões. Para desligar depois, use docker compose down.
