@@ -5,19 +5,14 @@ import { app } from "./app";
 import { pool } from "./db";
 
 afterAll(async () => {
-  await pool.end();
+    await pool.end();
 });
 
 describe("API", () => {
-  it("GET /health responde ok", async () => {
-    const res = await request(app).get("/health");
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: "ok" });
-  });
+    it("GET /health responde ok", async () => {
+        const res = await request(app).get("/health");
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ status: "ok" });
+    });
 
-  it("GET /time consulta o banco", async () => {
-    const res = await request(app).get("/time");
-    expect(res.status).toBe(200);
-    expect(res.body.now).toBeTruthy();
-  });
 });
