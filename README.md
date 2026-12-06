@@ -221,3 +221,59 @@ Se algo falhar
 - Falha só no build do backend: rode npm run build localmente, porque o erro é de TypeScript e aparece igual lá.
 
 - Erro estranho de versão: rode node -v localmente e compare com o node-version do workflow.
+
+
+# Testes com  Vitest
+
+1. A ideia central: um teste é uma afirmação executável
+
+Todo teste responde a uma pergunta: "dado este cenário, o que deve acontecer?" Ele tem sempre três partes, conhecidas como AAA:
+
+Arrange: monta o cenário (dados de entrada, objetos).
+Act: executa a coisa que está sendo testada.
+Assert: afirma o resultado esperado.
+
+Um teste existe para travar uma decisão que o código toma. Se você muda o código e o comportamento muda sem querer, um teste vermelho avisa.
+
+2. A sintaxe do Vitest, por camadas
+```
+import { describe, expect, it } from "vitest";
+
+describe("calcularDesconto", () => {        // agrupa testes de uma mesma coisa
+  it("aplica 10% com o cupom PROMO10", () => {   // um cenário, escrito como frase
+    expect(calcularDesconto(150, "PROMO10")).toBeCloseTo(15);  // assert
+  });
+});
+```
+describe só agrupa e dá nome. Não executa nada sozinho.
+it (ou test, que é igual) é um cenário. O nome deve ser uma frase que descreva o comportamento, para que, quando ficar vermelho, só pelo nome você saiba o que quebrou.
+expect(valor).matcher(esperado) é a afirmação. Os matchers mais usados:
+
+| Matcher |	Uso |
+|---------|------------------------------------------------------| 
+| toBe(x)	| igualdade estrita, para números, strings e booleanos |
+| toEqual(x) | igualdade profunda, para objetos e arrays |
+| toBeCloseTo(x) | números decimais (porque 0.1 + 0.2 não dá exatamente 0.3) |
+| toThrow("msg")	| espera que a função lance um erro (passe a função, sem chamá-la) |
+| rejects.toThrow("msg") |	o mesmo, para funções async |
+| toHaveBeenCalledWith(...) |	verifica que um fake foi chamado com certos argumentos |
+| not.toHaveBeenCalled() |	verifica que algo não foi chamado| 
+
+Mais três ferramentas que aparecem logo:
+
+- it.each([...]) roda o mesmo teste com várias entradas, ideal para valores de borda.
+- beforeEach roda antes de cada teste, para montar o cenário e evitar repetição. (Existem também afterEach, beforeAll e afterAll, como o afterAll que fecha o pool no seu teste atual.)
+- vi.fn() cria uma função falsa que registra como foi chamada. Você usa isso para substituir uma dependência (um repositório, uma API externa).
+
+
+3. Como "enxergar" onde cabe um teste
+
+Olhe para o código procurando decisões. A pergunta-chave é: "se alguém mudar esta linha por engano, o que aconteceria de errado, e quem avisaria?" Procure estes sinais:
+
+- Um if, switch ou ternário. Cada ramo é um comportamento diferente, portanto cada ramo merece pelo menos um teste.
+- Uma comparação com limite (>=, <, length > 0). O erro mais comum vive na borda, então teste o valor exato do limite e um de cada lado.
+- Uma transformação de dados (cálculo, formatação, mapeamento). Teste entradas representativas e uma entrada "estranha" (vazia, zero, com espaços).
+- Um erro previsto (throw, return null, resposta 404). O caminho de falha é comportamento também.
+- Uma regra de negócio cara de errar (dinheiro, permissão, validação).
+- Um bug que já aconteceu. Escreva o teste que o reproduz antes de consertar.
+- Uma fronteira com o mundo externo (banco, HTTP). Aí o teste é de integração, não unitário.
