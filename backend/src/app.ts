@@ -1,7 +1,7 @@
 // src/app.ts
 import express from "express";
 
-import { pool } from "./db";
+
 
 export const app = express();
 

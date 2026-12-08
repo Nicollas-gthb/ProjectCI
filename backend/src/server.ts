@@ -1,8 +1,7 @@
 // src/server.ts
 import { app } from "./app";
+import { env } from "./shared/config/env";
 
-const port = Number(process.env.PORT ?? 3000);
-
-app.listen(port, () => {
-    console.log(`API rodando em http://localhost:${port}`);
+app.listen(env.port, () => {
+    console.log(`API rodando em http://localhost:${env.port}`);
 });

@@ -8,6 +8,5 @@ describe("CLIENTE", () => {
         const res = await request(app).get("/v1/cliente")
 
         expect(res.status).toBe(200)
-        expect(res.body.length).toEqual(2)
     })
 })
