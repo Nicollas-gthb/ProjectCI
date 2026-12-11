@@ -1,10 +1,10 @@
 import { type Request, type Response } from "express"
-import { clienteService } from "./cliente.service"
+import { clientService } from "./client.service"
 
-export const clienteController = {
+export const clientController = {
 
     async findAll (_req: Request, res: Response){
-        const clientes = await clienteService.findAll()
+        const clientes = await clientService.findAll()
         res.status(200).json(clientes)
     },
     /*
