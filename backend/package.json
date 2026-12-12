@@ -6,7 +6,10 @@
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json" 
+    "build": "tsc -p tsconfig.build.json",
+    "migrate:up": "node --env-file-if-exists=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up",
+    "migrate:down": "node --env-file-if-exists=.env ./node_ modules/node-pg-migrate/bin/node-pg-migrate.js down",
+    "migrate:create": "node --env-file-if-exists=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js create --migration-file-language sql" 
   },
   "keywords": [],
   "author": "",
@@ -14,6 +17,7 @@
   "description": "",
   "dependencies": {
     "express": "^5.3.0",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {

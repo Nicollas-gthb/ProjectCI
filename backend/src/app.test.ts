@@ -2,7 +2,7 @@
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
 import { app } from "./app";
-import { pool } from "./db";
+import { pool } from "./shared/db/pool";
 
 afterAll(async () => {
     await pool.end();

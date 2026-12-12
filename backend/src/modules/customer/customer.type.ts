@@ -1,4 +1,4 @@
-export type Cliente = {
+export type Customer = {
     id: string,
     nome: string,
     idade: string,
